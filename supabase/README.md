@@ -16,7 +16,7 @@ La primera versión usa Supabase: PostgreSQL, autenticación, almacenamiento y R
 ## Puesta en marcha
 
 1. Crear un proyecto Supabase gratuito.
-2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql` y `migrations/011_staff_admin.sql` en el SQL Editor.
+2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql`, `migrations/011_staff_admin.sql` y `migrations/012_menu_write_roles.sql` en el SQL Editor.
 3. Desplegar la función `admin-users` (ver abajo) para poder dar de alta personal desde el panel.
 4. Crear el primer usuario en Authentication y registrar su perfil con rol `admin`.
 5. Abrir `src/app/core/infrastructure/supabase-config.ts` y añadir únicamente la URL pública y la clave `anon` de Supabase.
@@ -62,6 +62,26 @@ La migración `011_staff_admin.sql` agrega `profiles.email` (con índice único)
 la función `is_admin()` y políticas para que solo un administrador activo pueda
 insertar, editar o borrar perfiles. Un trigger impide desactivar o degradar al
 último administrador activo, para no perder el acceso al panel.
+
+### Si el proyecto aparece pausado
+
+Un proyecto gratuito sin uso se pausa y su dominio deja de resolver (`curl`
+devuelve `000`, `dig` no encuentra el host), aunque los datos sigan guardados.
+No hace falta recrearlo: se restaura con la Management API y conserva
+esquema, datos, usuarios de Auth y llaves.
+
+```bash
+curl -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  https://api.supabase.com/v1/projects/<ref>/restore
+```
+
+El estado avanza de `INACTIVE` a `RESTORING` y luego a `ACTIVE_HEALTHY`.
+Después hay que volver a ejecutar las migraciones que falten y redesplegar las
+Edge Functions, porque la pausa no las conserva en ejecución.
+
+Estado del 30/11/2026: `btphplidpvdltapsbiec` se restauró así, se aplicaron
+`004` a `012` (21 mesas, canales de pedido, flujo de cocina, `profiles.email` y
+permisos de escritura del menú) y se desplegó `admin-users`.
 
 ### Función `admin-users`
 

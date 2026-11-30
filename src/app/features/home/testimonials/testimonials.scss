@@ -8,12 +8,44 @@
 }
 
 .review {
+  position: relative;
   display: grid;
   gap: var(--spacing-sm);
   padding: var(--spacing-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border-radius: var(--card-radius);
+  background: var(--card-surface);
+  box-shadow: var(--card-shadow);
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+/* Doble anillo del logo, en versión hairline: el mismo recurso que ya usa la
+   tarjeta de comida corrida. */
+.review::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: calc(var(--card-radius) - 6px);
+  pointer-events: none;
+  transition: border-color var(--duration-fast) ease;
+}
+
+/* Se despega un poco y el anillo se enciende (solo con cursor real: en táctil
+   el hover se queda pegado después del toque). */
+@media (hover: hover) {
+  .review:hover {
+    border-color: rgba(201, 162, 74, 0.5);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(var(--card-lift));
+  }
+
+  .review:hover::before {
+    border-color: rgba(201, 162, 74, 0.22);
+  }
 }
 
 .review__quote {

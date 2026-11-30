@@ -1,20 +1,34 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { of, switchMap } from 'rxjs';
 import { Category, Dish, MenuData } from '../models';
 import { loadJsonSignal } from './data-loader';
+import { SupabaseService } from './supabase.service';
+import { TableContextService } from './table-context.service';
 
 const EMPTY_MENU: MenuData = { categories: [], items: [] };
 
 @Injectable({ providedIn: 'root' })
 export class MenuService {
+  private readonly supabase = inject(SupabaseService);
+  private readonly table = inject(TableContextService);
   private readonly data = loadJsonSignal<MenuData>('menu.json', EMPTY_MENU);
-
-  readonly loaded = computed(() => this.data() !== null);
-
-  readonly categories = computed<Category[]>(() =>
-    [...(this.data()?.categories ?? [])].sort((a, b) => a.order - b.order),
+  private readonly remote = toSignal(
+    toObservable(this.table.demoMode).pipe(
+      switchMap((demoMode) => (demoMode ? of(null) : this.supabase.menuData$())),
+    ),
+    { initialValue: null },
   );
 
-  readonly items = computed<Dish[]>(() => this.data()?.items ?? []);
+  private readonly resolvedData = computed(() => this.remote() ?? this.data());
+
+  readonly loaded = computed(() => this.resolvedData() !== null);
+
+  readonly categories = computed<Category[]>(() =>
+    [...(this.resolvedData()?.categories ?? [])].sort((a, b) => a.order - b.order),
+  );
+
+  readonly items = computed<Dish[]>(() => this.resolvedData()?.items ?? []);
 
   readonly featured = computed<Dish[]>(() => this.items().filter((d) => d.featured));
 
@@ -35,10 +49,6 @@ export class MenuService {
 
   categoryName(id: string): string {
     return this.categoryById(id)?.name ?? '';
-  }
-
-  dishById(id: string): Dish | undefined {
-    return this.items().find((d) => d.id === id);
   }
 
   openDish(dish: Dish): void {

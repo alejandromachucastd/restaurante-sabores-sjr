@@ -1,0 +1,87 @@
+# Backend económico de Sabores
+
+La primera versión usa Supabase: PostgreSQL, autenticación, almacenamiento y Realtime en un solo servicio. El frontend Angular puede seguir alojado en Vercel.
+
+## Qué contiene la migración
+
+- Usuarios internos con roles `admin`, `mesero`, `cajero` y `cocina`.
+- Seis mesas iniciales.
+- Catálogo de categorías y platillos.
+- Sesiones de mesa para separar una visita de la siguiente.
+- Pedidos de mesa, para llevar y domicilio, con datos de cliente y renglones con precio/nombre históricos.
+- Estados de cocina y forma de pago.
+- RLS: el público solo consulta menú activo; el personal autenticado administra la operación.
+- Función pública segura para consultar si una mesa está abierta desde el QR.
+
+## Puesta en marcha
+
+1. Crear un proyecto Supabase gratuito.
+2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql` y `migrations/011_staff_admin.sql` en el SQL Editor.
+3. Desplegar la función `admin-users` (ver abajo) para poder dar de alta personal desde el panel.
+4. Crear el primer usuario en Authentication y registrar su perfil con rol `admin`.
+5. Abrir `src/app/core/infrastructure/supabase-config.ts` y añadir únicamente la URL pública y la clave `anon` de Supabase.
+6. Publicar con esas mismas variables en el entorno de build de Vercel cuando pasemos la configuración a producción.
+7. En `/operacion`, iniciar sesión con el usuario de Authentication que tenga un perfil activo en `profiles`.
+
+El panel pide un nombre de usuario, sin correo al personal. Para la cuenta `sabores`, crear
+desde Authentication el identificador interno `sabores@sabores.invalid`, confirmarlo manualmente
+y asignarle un perfil activo. No es un buzón real: la recuperación de contraseña por correo no
+funciona para estas cuentas y un administrador tendrá que restablecerlas desde Supabase.
+
+Para recorrer la interfaz sin configurar credenciales reales, `/operacion` acepta `admin` / `1234`
+y abre la demostración local. Es una cuenta pública de prueba, no protege información real; solo
+usa datos de ejemplo. Los QR de esa demostración abren el menú con `demo=1`, que usa el catálogo
+local y simula la confirmación sin consultar ni guardar pedidos en Supabase.
+
+La aplicación consulta el menú publicado y el estado de la mesa mediante el RPC
+`get_table_status`. Si no hay categorías en Supabase, conserva el menú local. Con Supabase
+configurado, no permite ordenar si no puede confirmar que la mesa está abierta.
+
+El QR de una mesa consulta con `get_public_table_account` solamente el total acumulado de la sesión
+activa; no expone nombres, teléfonos ni el detalle de pedidos. El total proyectado incluye los
+productos que el cliente tenga en su carrito.
+
+Los QR de mesa siguen abriendo el menú con `?mesa=N`. Desde el carrito, los clientes sin QR
+pueden pedir para llevar o a domicilio; estos pedidos requieren nombre y teléfono, y domicilio
+también requiere dirección. El panel autenticado incluye Caja para registrar ventas de mostrador,
+llamadas y pedidos a domicilio. Caja puede marcar el cobro como pendiente o cobrado; la aplicación
+no procesa pagos. La función `create_order` valida el canal, mesa, disponibilidad, cantidades y
+precios en PostgreSQL, y reserva la creación desde Caja al personal activo.
+
+La migración `007_order_safety.sql` impide cerrar una mesa con comandas sin
+entregar o saldo pendiente, evita reactivar pedidos asociados a sesiones
+cerradas y valida que los teléfonos de pedidos externos contengan entre 7 y 15
+dígitos.
+
+La migración `008_comida_corrida_order.sql` registra el paquete como producto
+interno para que los pedidos públicos validen su precio. La categoría se
+mantiene oculta del menú normal; la selección de guiso se guarda en las notas
+del renglón y se muestra en Comandas.
+
+La migración `011_staff_admin.sql` agrega `profiles.email` (con índice único),
+la función `is_admin()` y políticas para que solo un administrador activo pueda
+insertar, editar o borrar perfiles. Un trigger impide desactivar o degradar al
+último administrador activo, para no perder el acceso al panel.
+
+### Función `admin-users`
+
+Crear cuentas en Supabase Auth necesita la `service_role`, así que el alta de
+personal del panel pasa por una Edge Function:
+
+```bash
+supabase login
+supabase functions deploy admin-users --project-ref <ref>
+```
+
+La función verifica el JWT de quien llama, exige un perfil `admin` activo y
+acepta tres acciones: `create` (correo, contraseña, nombre y rol, con
+`email_confirm: true`), `update` (nombre, rol y `active`; al desactivar también
+banea el login) y `password`. No permite que un administrador se quite su propio
+acceso ni que se quede el sistema sin administradores. Las variables
+`SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las inyecta Supabase; no se guardan
+en el repositorio.
+
+La migración `002_seed_menu.sql` carga el catálogo actual de `public/assets/data/menu.json`.
+No subas la `service_role` key al frontend.
+
+No se incluyen credenciales, claves ni datos operativos. El plan gratuito es suficiente para el MVP, pero los proyectos inactivos pueden pausarse; para producción con respaldos y sin pausa habrá que presupuestar el plan de pago.

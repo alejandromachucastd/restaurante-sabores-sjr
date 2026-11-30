@@ -40,18 +40,6 @@
             </a>
           }
         </div>
-
-        @if (restaurant.invoicingUrl(); as invoicingUrl) {
-          <div class="location__invoicing" appReveal>
-            <a class="btn btn--sm" [href]="invoicingUrl" target="_blank" rel="noopener">
-              <app-icon name="receipt" [size]="16" />
-              Facturar mi compra
-            </a>
-            @if (restaurant.invoicingNote(); as note) {
-              <p class="location__note">{{ note }}</p>
-            }
-          </div>
-        }
       </div>
 
       <div class="location__map" appReveal>

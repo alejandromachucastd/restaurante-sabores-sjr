@@ -42,6 +42,19 @@
 - Revisar periódicamente `source-photos/` y `public/` para quitar
   imágenes que ya no se usan en el sitio.
 
+## Reglas del producto (menú público)
+
+- El menú público es **informativo**: platillos, precios, ingredientes y
+  disponibilidad. No se agrega carrito, checkout, selección de tipo de pedido ni
+  cualquier otra acción que registre un pedido desde el navegador del cliente.
+- La comanda la toma el mesero en el panel operativo (`Sabores-Panel`). No
+  reintroducir el carrito en `/menu` "por si se necesita".
+- El QR de mesa abre `/menu?mesa=N`. El número se usa solo como etiqueta de
+  contexto: sin inputs manuales de mesa, sin escaneo de fotos y sin consultar el
+  estado de la mesa desde el sitio público.
+- Las dudas del cliente se canalizan por WhatsApp; no se abren canales de pedido
+  alternos desde el sitio.
+
 ## Commits y control de versiones
 
 - Un commit = un cambio lógico. No mezclar una feature con limpieza de

@@ -1,12 +1,19 @@
 <section class="menu-page" aria-labelledby="menu-title">
   <header class="menu-page__head container">
-    <app-section-title
-      eyebrow="Menú digital"
-      [title]="'El menú de ' + restaurant.name()"
-      [accent]="restaurant.name()"
-      level="h1"
-      lead="Selecciona un platillo para ver el detalle y preguntar por WhatsApp."
-    />
+    <div class="menu-page__head-row">
+      @if (table.isTableMode()) {
+        <div class="menu-page__head-actions">
+          <p class="menu-page__table" role="status">Mesa {{ table.tableNumber() }}</p>
+        </div>
+      }
+      <app-section-title
+        eyebrow="Menú digital"
+        [title]="'El menú de ' + restaurant.name()"
+        [accent]="restaurant.name()"
+        level="h1"
+        lead="Consulta precios, ingredientes y disponibilidad. Tu mesero toma la comanda en la mesa."
+      />
+    </div>
   </header>
 
   <app-comida-corrida />
@@ -105,4 +112,5 @@
       }
     }
   </div>
+
 </section>

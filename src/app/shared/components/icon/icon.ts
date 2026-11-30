@@ -9,7 +9,14 @@ export type IconName =
   | 'chevron-right'
   | 'arrow-up'
   | 'check'
-  | 'receipt';
+  | 'receipt'
+  | 'grid'
+  | 'qr'
+  | 'scan'
+  | 'refresh'
+  | 'logout'
+  | 'printer'
+  | 'link';
 
 interface IconDef {
   viewBox: string;
@@ -62,6 +69,48 @@ const ICONS: Record<IconName, IconDef> = {
     fill: 'none',
     markup:
       '<path d="M6 3.5h12v17l-2.2-1.4-2 1.4-1.8-1.4-1.8 1.4-2-1.4L6 20.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  },
+  grid: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.5"/>',
+  },
+  qr: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<rect x="3.5" y="3.5" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/><path d="M14.5 14.5h2.5v2.5h-2.5zM18 18h2.5v2.5H18z" fill="currentColor"/>',
+  },
+  scan: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 12h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  },
+  refresh: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 4.5v5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  logout: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<path d="M15 4h3.5a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 18.5 20H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M10 8l-4 4 4 4M6 12h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  printer: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<path d="M7 9V4h10v5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="3.5" y="9" width="17" height="7" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 14h10v6H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  },
+  link: {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    markup:
+      '<path d="M10 13.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L11 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 10.5a3.5 3.5 0 0 0-5 0L6.5 13a3.5 3.5 0 0 0 5 5L13 16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   },
 };
 

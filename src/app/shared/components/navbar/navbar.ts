@@ -99,7 +99,9 @@ export class Navbar {
    *  directive on the same element would fire its own navigation too. */
   hrefFor(link: NavLink): string {
     const base = link.path ? '/' + link.path : '/';
-    return link.fragment ? `${base}#${link.fragment}` : base;
+    const query = this.url().split('?')[1]?.split('#')[0];
+    const queryString = query ? `?${query}` : '';
+    return `${base}${queryString}${link.fragment ? `#${link.fragment}` : ''}`;
   }
 
   /** Every nav link — same-page section jump or a different route — runs
@@ -111,20 +113,29 @@ export class Navbar {
     event.preventDefault();
     this.close();
     const commands = link.path ? ['/' + link.path] : ['/'];
-    this.transition.run(() => this.router.navigate(commands, link.fragment ? { fragment: link.fragment } : {}));
+    this.transition.run(() =>
+      this.router.navigate(commands, {
+        queryParamsHandling: 'preserve',
+        ...(link.fragment ? { fragment: link.fragment } : {}),
+      }),
+    );
   }
 
   onBrandClick(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     this.close();
-    this.transition.run(() => this.router.navigate(['/']));
+    this.transition.run(() =>
+      this.router.navigate(['/'], { queryParamsHandling: 'preserve' }),
+    );
   }
 
   onMenuCtaClick(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     this.close();
-    this.transition.run(() => this.router.navigate(['/menu']));
+    this.transition.run(() =>
+      this.router.navigate(['/menu'], { queryParamsHandling: 'preserve' }),
+    );
   }
 }

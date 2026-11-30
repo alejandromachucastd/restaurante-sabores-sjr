@@ -7,6 +7,8 @@
   --pf-top: calc(var(--nav-height) + var(--spacing-md));
   --pf-hold: clamp(80px, 14vh, 180px);
   --pf-step: calc(var(--pf-h) + var(--pf-gap));
+  /* Cola de scroll al pie de cada columna (media vuelta + hold). */
+  --pf-tail: calc(var(--pf-step) / 2 + var(--pf-hold));
 
   background:
     radial-gradient(50% 30% at 50% 0%, rgba(201, 162, 74, 0.07), transparent 70%),
@@ -59,22 +61,30 @@
     gap: var(--pf-gap);
   }
 
-  /* Desfase: la imagen va "media vuelta" atrasada respecto al texto. */
-  .pf-shots .pf-shot:nth-child(2) {
-    margin-top: calc(var(--pf-step) / 2);
+  /* Índice de la pila (01…07) — se pinta con counter en `.pf-card::before`. */
+  .pf-texts {
+    counter-reset: pf;
   }
 
-  /* Espaciadores finales — ambas columnas deben crecer lo mismo para
-     soltarse al mismo tiempo. Un padding en el contenedor NO sirve: el
-     rango de sticky se mide contra la caja de contenido de la columna. */
+  /* Las dos columnas van en fase: misma altura de tarjeta, mismo gap y sin
+     desfase. Antes la columna de fotos llevaba `margin-top: step/2` en su
+     segunda tarjeta, así que el texto de un platillo llegaba media vuelta
+     antes que su foto y se veía desfasado; con la misma geometría, la tarjeta
+     i de la izquierda y la i de la derecha se anclan en el mismo frame. */
+
+  /* Cola de scroll al pie de CADA columna — el mismo valor en las dos (una es
+     un div real, la otra un ::after) para que la pila se suelte al mismo
+     tiempo y la última tarjeta alcance a anclarse antes del final. Un padding
+     en el contenedor NO sirve: el rango de sticky se mide contra la caja de
+     contenido de la columna. */
   .pf-spacer {
-    flex: 0 0 calc((var(--pf-h) + var(--pf-gap)) / 2 + var(--pf-hold));
+    flex: 0 0 var(--pf-tail);
   }
 
   .pf-shots::after {
     content: '';
     display: block;
-    flex: 0 0 var(--pf-hold);
+    flex: 0 0 var(--pf-tail);
   }
 
   .pf-card,
@@ -84,12 +94,18 @@
     height: var(--pf-h);
     --cv: 0; /* 0→1: cuánto la está tapando ya la siguiente */
     --av: 0; /* 1→0: cuánto le falta para llegar a su punto de anclaje */
+    /* Ventana de revelado, compartida por las dos columnas: 0 mientras la
+       tarjeta viene en vuelo, 1 cuando ya está anclada. El texto de la
+       izquierda y la lámina de la foto de la derecha leen el MISMO número, así
+       que el contenido y el platillo aparecen en el mismo momento. */
+    --rv: clamp(0, calc(1.28 - var(--av) * 2.3), 1);
 
     transform: scale(calc(1 - var(--cv) * 0.06)) translateY(calc(var(--cv) * -16px));
     filter: brightness(calc(1 - var(--cv) * 0.62));
   }
 
   .pf-card {
+    counter-increment: pf;
     display: grid;
     align-content: center;
     justify-items: start;
@@ -98,11 +114,91 @@
     text-align: left;
     padding: clamp(1.5rem, 2vw, 2.25rem);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(90% 60% at 50% -10%, rgba(201, 162, 74, 0.1), transparent 60%),
-      var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    border-radius: var(--card-radius);
+    background: var(--card-surface);
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration) var(--ease-out);
+  }
+
+  .pf-card:hover,
+  .pf-card:focus-visible {
+    border-color: rgba(201, 162, 74, 0.6);
+    box-shadow: var(--card-ring), var(--card-shadow);
+  }
+
+  /* Número de la tarjeta, arriba a la derecha: se apaga cuando la siguiente
+     la tapa, así el que se lee siempre es el de la favorita activa. */
+  .pf-card::before {
+    content: counter(pf, decimal-leading-zero);
+    position: absolute;
+    top: clamp(1.1rem, 1.5vw, 1.5rem);
+    right: clamp(1.35rem, 1.8vw, 1.9rem);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-primary);
+    opacity: calc(1 - var(--cv) * 0.7);
+  }
+
+  /* Hilo dorado al pie: se llena conforme la pila avanza (--cv propio). */
+  .pf-card::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+    transform: scaleX(var(--cv));
+    transform-origin: left center;
+    opacity: 0.75;
+  }
+
+  /* Entrada del contenido en bloque, atada a la misma señal que la lámina de
+     las fotos (--rv): mientras la tarjeta viene subiendo el texto todavía no
+     está y aparece completo de un jalón al anclarse. Nada de cascada renglón
+     por renglón: nombre, precio, descripción y etiqueta comparten la misma
+     --st, así que suben juntos. Solo toca a los hijos reales, no a `.pf-go`. */
+  .pf-card > :not(.pf-go) {
+    --st: var(--rv);
+    opacity: var(--st);
+    transform: translateY(calc((1 - var(--st)) * 18px));
+  }
+
+  /* Pista de que la tarjeta abre la ficha del platillo. */
+  .pf-go {
+    position: absolute;
+    right: clamp(1.35rem, 1.8vw, 1.9rem);
+    bottom: clamp(1.1rem, 1.5vw, 1.5rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-primary);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration) var(--ease-out);
+  }
+
+  .pf-go::after {
+    content: '\2192';
+    transition: transform var(--duration) var(--ease-out);
+  }
+
+  .pf-card:hover .pf-go,
+  .pf-card:focus-visible .pf-go {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .pf-card:hover .pf-go::after {
+    transform: translateX(4px);
   }
 
   .pf-name {
@@ -130,34 +226,133 @@
   }
 
   .pf-shot {
-    position: relative;
+    /* OJO: nada de `position: relative` aquí. Lo hubo y pisaba el `sticky` de
+       arriba, así que la columna de fotos nunca se apilaba: pasaba de largo
+       mientras el texto sí se pegaba. Un elemento sticky ya es bloque
+       contenedor, así que la lámina absoluta de abajo sigue anclándose bien. */
     display: block;
     width: 100%;
     overflow: hidden;
-    border-radius: var(--radius-lg);
+    border-radius: var(--card-radius);
     background: var(--color-surface);
-    box-shadow: var(--shadow-soft);
+    box-shadow: var(--card-shadow);
+    transition: box-shadow var(--duration) var(--ease-out);
   }
 
-  .pf-shot img {
+  .pf-shot:hover,
+  .pf-shot:focus-visible {
+    box-shadow: var(--card-ring), var(--card-shadow);
+  }
+
+  /* Velo inferior + filo dorado interior: la foto se lee como tarjeta (mismo
+     marco que las del menú) y la píldora "Ver platillo" siempre tiene fondo.
+     Va encima de la lámina, por eso la lámina queda debajo del velo. */
+  .pf-shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1; /* encima de la foto, debajo de la píldora */
+    border: 1px solid rgba(201, 162, 74, 0.16);
+    border-radius: inherit;
+    background: linear-gradient(to top, rgba(9, 8, 7, 0.55), rgba(9, 8, 7, 0) 42%);
+    pointer-events: none;
+  }
+
+  .pf-shot:hover::after,
+  .pf-shot:focus-visible::after {
+    border-color: rgba(201, 162, 74, 0.45);
+  }
+
+  /* Parallax: la foto llega con un leve zoom (--av) y sigue derivando
+     mientras la siguiente la va cubriendo (--cv) — nunca se congela.
+     Selector con `>` a propósito: `.pf-shot img` alcanzaba también al logo
+     de la lámina y lo estiraba a toda la tarjeta (se veía un logo gigante). */
+  .pf-shot > img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform: scale(calc(1 + var(--av) * 0.1 + var(--cv) * 0.05));
+    will-change: transform;
   }
 
-  /* Lámina de "entrada" — usa --av, no --cv: se disipa conforme llega a su sitio. */
+  /* Lámina de "entrada" — usa --rv, no --cv. Es lo ÚLTIMO que se va: el logo
+     aguanta casi todo el recorrido (opaco hasta --av ≈ .56) y recién suelta la
+     foto cuando la tarjeta ya casi está anclada, así el platillo aparece en su
+     sitio y no a medio vuelo. Comparte la ventana con el texto de la tarjeta
+     de la izquierda, por eso los dos "se encienden" al mismo tiempo. */
   .pf-veil {
     position: absolute;
     inset: 0;
+    z-index: 3; /* tapa foto, velo y píldora mientras espera */
     display: grid;
     place-items: center;
-    background: rgba(11, 10, 9, 0.9);
-    opacity: clamp(0, calc(var(--av) * 1.35 - 0.1), 1);
+    background: rgba(9, 8, 7, 0.93);
+    opacity: calc(1 - var(--rv));
   }
 
+  /* Halo cálido detrás del logo: la espera se siente intencional y no un
+     hueco negro. */
+  .pf-veil::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: clamp(150px, 16vw, 220px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 162, 74, 0.2), rgba(201, 162, 74, 0) 68%);
+    opacity: calc(0.4 + var(--av) * 0.6);
+    transform: scale(calc(0.92 + var(--av) * 0.08));
+  }
+
+  /* Marco fino dorado dentro de la lámina: le da borde a la espera. */
+  .pf-veil::after {
+    content: '';
+    position: absolute;
+    inset: clamp(0.9rem, 1.4vw, 1.5rem);
+    border: 1px solid rgba(201, 162, 74, 0.35);
+    border-radius: calc(var(--radius-lg) - 10px);
+    transform: scale(calc(1 + var(--av) * 0.06));
+  }
+
+  /* El logo se asienta antes que la lámina (--vs llega a 1 en --av ≈ .33),
+     aguanta quieto mientras la foto espera su turno y se va ANTES de que la
+     lámina se adelgace, para que no quede un fantasma del logo encima del
+     platillo durante el cruce. */
   .pf-veil img {
-    opacity: 0.85;
-    transform: translateY(calc((1 - var(--av)) * -18px));
+    --vs: clamp(0, calc(var(--av) * 3), 1);
+    width: clamp(40px, 4vw, 56px);
+    height: auto;
+    opacity: calc(clamp(0, (var(--av) - 0.35) * 4, 1) * 0.9);
+    transform: scale(calc(0.86 + var(--vs) * 0.14)) rotate(calc(var(--vs) * -10deg));
+  }
+
+  /* Píldora sobre la foto, solo en hover/foco. */
+  .pf-open {
+    position: absolute;
+    z-index: 2; /* encima del velo inferior, debajo de la lámina */
+    left: clamp(1rem, 1.6vw, 1.5rem);
+    bottom: clamp(1rem, 1.6vw, 1.5rem);
+    padding: 0.4rem 0.9rem;
+    border: 1px solid rgba(201, 162, 74, 0.45);
+    border-radius: var(--radius-full);
+    background: rgba(11, 10, 9, 0.72);
+    backdrop-filter: blur(6px);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration) var(--ease-out);
+  }
+
+  .pf-shot:hover .pf-open,
+  .pf-shot:focus-visible .pf-open {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .featured__stage,
@@ -173,7 +368,18 @@
     filter: none;
   }
 
+  /* Sin cascada: el texto está desde que la tarjeta entra, no "se resuelve". */
+  .pf-card > :not(.pf-go) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pf-shot > img {
+    transform: none;
+  }
+
+  /* La lámina de espera no tiene sentido sin animación: fuera del todo. */
   .pf-veil {
-    opacity: 0;
+    display: none;
   }
 }

@@ -15,8 +15,6 @@ export class RestaurantService {
   readonly hours = computed(() => this.restaurant()?.hours ?? []);
   readonly story = computed(() => this.restaurant()?.story ?? null);
   readonly seo = computed(() => this.restaurant()?.seo ?? null);
-  readonly invoicingUrl = computed(() => this.restaurant()?.invoicing?.url ?? '');
-  readonly invoicingNote = computed(() => this.restaurant()?.invoicing?.note ?? '');
 
   readonly fullAddress = computed(() => {
     const a = this.address();

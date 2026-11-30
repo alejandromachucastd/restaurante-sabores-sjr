@@ -37,12 +37,6 @@ export interface Story {
   isPlaceholder?: boolean;
 }
 
-export interface Invoicing {
-  /** Link to the branded self-invoicing portal (e.g. Facturapi E-Receipts). Empty hides the CTA. */
-  url: string;
-  note: string;
-}
-
 export interface Seo {
   title: string;
   description: string;
@@ -68,5 +62,4 @@ export interface Restaurant {
   social: SocialLink[];
   story: Story;
   seo: Seo;
-  invoicing?: Invoicing;
 }

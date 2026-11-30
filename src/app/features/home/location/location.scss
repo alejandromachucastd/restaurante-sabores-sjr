@@ -69,17 +69,6 @@
   gap: var(--spacing-xs);
 }
 
-.location__invoicing {
-  display: grid;
-  gap: 0.5rem;
-  padding-top: var(--spacing-xs);
-  border-top: 1px solid var(--color-border-soft);
-}
-
-.location__invoicing .btn {
-  width: fit-content;
-}
-
 .location__map {
   position: relative;
   min-height: 320px;

@@ -3,18 +3,48 @@
 }
 
 .card__btn {
+  position: relative;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: clamp(78px, 24vw, 96px) minmax(0, 1fr);
   gap: var(--spacing-sm);
+  align-items: start;
   width: 100%;
   text-align: left;
-  padding-block: var(--spacing-sm);
+  padding: 0.55rem 0.7rem 0.55rem 0.55rem;
   border-bottom: 1px solid var(--color-border-soft);
-  transition: border-color var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    transform var(--duration) var(--ease-out);
 }
 
-.card__btn:hover {
+/* Lavado dorado al pasar el cursor o al enfocar con teclado: la fila se
+   siente tarjeta y no renglón de lista. Va debajo del contenido (::before),
+   así nunca le baja el contraste al texto. El radio vive aquí y no en el
+   botón para que el hairline separador siga recto de lado a lado. */
+.card__btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background: radial-gradient(130% 170% at 0% 50%, rgba(201, 162, 74, 0.13), transparent 62%);
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease-out);
+  pointer-events: none;
+}
+
+.card__btn:hover,
+.card__btn:focus-visible {
   border-bottom-color: var(--color-border);
+}
+
+.card__btn:hover::before,
+.card__btn:focus-visible::before {
+  opacity: 1;
+}
+
+/* Feedback al tocar en móvil: 1px, no un rebote. */
+.card__btn:active {
+  transform: translateY(1px);
 }
 
 .card__media {
@@ -23,6 +53,22 @@
   overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--color-surface);
+}
+
+/* Hilo interior de la foto: apagado en reposo, dorado al interactuar. */
+.card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(243, 237, 225, 0.09);
+  pointer-events: none;
+  transition: box-shadow var(--duration) var(--ease-out);
+}
+
+.card__btn:hover .card__media::after,
+.card__btn:focus-visible .card__media::after {
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.55);
 }
 
 .card__media img {
@@ -84,6 +130,13 @@
   font-size: var(--text-xl);
   color: var(--color-primary);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast) ease;
+}
+
+.card__btn:hover .card__price,
+.card__btn:focus-visible .card__price {
+  color: var(--color-accent);
 }
 
 .card__desc {
@@ -123,22 +176,77 @@
 :host(.variant-tile) .card__btn {
   grid-template-columns: 1fr;
   gap: var(--spacing-sm);
-  padding-block: 0;
+  padding: 0;
   border-bottom: 0;
+  border-radius: var(--card-radius);
+}
+
+/* El lavado de la variante fila no tiene sentido aquí: la foto ya ocupa
+   todo el ancho. */
+:host(.variant-tile) .card__btn::before {
+  display: none;
 }
 
 :host(.variant-tile) .card__media {
   aspect-ratio: 4 / 5;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition:
+    box-shadow var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+:host(.variant-tile) .card__btn:hover .card__media,
+:host(.variant-tile) .card__btn:focus-visible .card__media {
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(var(--card-lift));
 }
 
 :host(.variant-tile) .card__desc {
   -webkit-line-clamp: 3;
 }
 
+/* Teléfonos angostos (≤360px): a --text-xl el nombre parte el título en dos
+   renglones y empuja el precio. Un paso menos de escala los mantiene en la
+   misma línea y deja respirar a la descripción. */
+@media (max-width: 360px) {
+  .card__name,
+  .card__price {
+    font-size: var(--text-lg);
+  }
+
+  .card__desc {
+    line-height: 1.45;
+  }
+}
+
 @media (min-width: 640px) {
   .card__btn {
     grid-template-columns: 128px minmax(0, 1fr);
     gap: var(--spacing-md);
+    align-items: center;
+    padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  }
+
+  /* Menú clásico: puntos guía entre el nombre y el precio (los pone el
+     `.card__leader` que ya estaba en el markup, sin agregar nodos). En la
+     variante tile no caben, así que ahí se quedan ocultos. */
+  :host(:not(.variant-tile)) .card__head {
+    grid-template-columns: auto minmax(20px, 1fr) auto;
+    column-gap: 0.6rem;
+  }
+
+  :host(:not(.variant-tile)) .card__leader {
+    display: block;
+    align-self: center;
+    height: 1px;
+    border-top: 1px dotted var(--color-border);
+    transform: translateY(2px);
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  :host(:not(.variant-tile)) .card__btn:hover .card__leader,
+  :host(:not(.variant-tile)) .card__btn:focus-visible .card__leader {
+    border-top-color: var(--color-primary);
   }
 }

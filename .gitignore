@@ -45,3 +45,6 @@ source-photos/
 
 .vercel
 .env*
+
+# Supabase CLI temp
+/supabase/.temp

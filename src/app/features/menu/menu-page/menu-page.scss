@@ -7,6 +7,22 @@
   margin-bottom: var(--spacing-sm);
 }
 
+.menu-page__head-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-xs);
+}
+
+.menu-page__head-actions {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.menu-page__head-row app-section-title {
+  min-width: 0;
+}
+
 /* Sticky filter bar ------------------------------------------------------ */
 .menu-page__bar {
   position: sticky;
@@ -244,5 +260,29 @@
 
   .filters-wrap > .filters {
     overflow: visible;
+  }
+}
+
+/* Mesa del QR — contexto de lectura, la comanda la toma el mesero ------- */
+.menu-page__table {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-full);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .menu-page__head-actions {
+    justify-content: flex-start;
+  }
+
+  .menu-page__table {
+    max-width: 100%;
+    white-space: normal;
   }
 }

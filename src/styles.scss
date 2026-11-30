@@ -15,9 +15,7 @@
   /* Color ------------------------------------------------------------ */
   --color-background: #0b0a09;      /* negro cálido del fondo del logo */
   --color-surface: #151311;         /* grafito para tarjetas y paneles */
-  --color-surface-2: #1e1b17;       /* superficie elevada */
   --color-primary: #c9a24a;         /* oro latón del anillo */
-  --color-primary-deep: #9c7a2f;    /* oro en sombra */
   --color-secondary: #f3ede1;       /* marfil del emblema / texto */
   --color-accent: #e8c872;          /* oro claro de los destellos */
   --color-text: #f3ede1;
@@ -44,7 +42,6 @@
   --tracking-wider: 0.28em;
 
   /* Radius ----------------------------------------------------------- */
-  --radius-sm: 4px;
   --radius-md: 10px;
   --radius-lg: 24px;
   --radius-full: 999px;
@@ -68,6 +65,18 @@
   --duration-slow: 550ms;
 
   --shadow-soft: 0 20px 60px -30px rgba(0, 0, 0, 0.8);
+
+  /* Cards ------------------------------------------------------------ */
+  /* Una sola receta para todas las tarjetas del sitio: mismo radio, mismo
+     fondo (grafito + destello dorado arriba), mismo anillo al interactuar y
+     la misma altura de despegue. Cada componente solo define su layout. */
+  --card-radius: var(--radius-lg);
+  --card-surface: radial-gradient(90% 60% at 50% -10%, rgba(201, 162, 74, 0.09), transparent 62%),
+    var(--color-surface);
+  --card-ring: 0 0 0 1px rgba(201, 162, 74, 0.45);
+  --card-lift: -4px;
+  --card-shadow: var(--shadow-soft);
+  --card-shadow-hover: 0 30px 60px -30px rgba(0, 0, 0, 0.92), var(--card-ring);
 
   color-scheme: dark;
 }

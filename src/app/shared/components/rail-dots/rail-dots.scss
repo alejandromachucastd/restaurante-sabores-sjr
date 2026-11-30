@@ -6,11 +6,22 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0;
   margin-top: var(--spacing-sm);
 }
 
+/* Cada punto es un botón: el punto se dibuja con ::before (6px) y el botón
+   reserva una caja de 26×32px para que se pueda tocar con el pulgar. */
 .rail-dots__dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  background: none;
+}
+
+.rail-dots__dot::before {
+  content: '';
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
@@ -18,7 +29,7 @@
   transition: width var(--duration) var(--ease-out), background-color var(--duration-fast) ease;
 }
 
-.rail-dots__dot.is-active {
+.rail-dots__dot.is-active::before {
   width: 20px;
   background: var(--color-primary);
 }

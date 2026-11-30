@@ -34,7 +34,10 @@ export class Modal {
       this.document.body.classList.toggle('no-scroll', isOpen);
       if (isOpen) {
         // Move focus into the dialog after it renders.
-        setTimeout(() => this.panel()?.nativeElement.focus(), 50);
+        setTimeout(() => {
+          const panel = this.panel()?.nativeElement;
+          if (panel && !panel.contains(this.document.activeElement)) panel.focus();
+        }, 50);
       }
     });
   }

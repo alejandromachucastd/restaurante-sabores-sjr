@@ -1,6 +1,41 @@
 # Sabores
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.32.
+Menú público del restaurante Sabores (San Juan del Río) en Angular 20.
+
+## El menú público es informativo
+
+`/menu` es la carta digital del restaurante: platillos, precios, ingredientes y
+disponibilidad. **No tiene carrito, checkout ni ninguna forma de que el cliente
+registre un pedido desde el navegador.**
+
+- El QR impreso de cada mesa abre `/menu?mesa=N`. El número se muestra solo como
+  etiqueta de contexto ("Mesa 4"): no habilita pedidos, no consulta el estado de
+  la mesa y no existe input manual ni escaneo de fotos.
+- Quien llega sin QR ve el mismo menú, sin etiqueta de mesa.
+- Las dudas se canalizan por WhatsApp desde el detalle del platillo y desde la
+  comida corrida.
+
+## La comanda la toma el mesero
+
+La operación vive en el panel privado (`../Sabores-Panel`). El salón tiene **21
+mesas** y el flujo es:
+
+1. El mesero abre la mesa en `/panel/mesas` (queda registrado quién la abrió).
+2. Captura la comanda (platillos, cantidades y nota para cocina) y la envía.
+3. Cocina la ve en `/panel/cocina` con **mesa, mesero, platillos y minutos
+   transcurridos**, y la mueve a *En preparación*.
+4. Al marcarla **Lista y avisar**, el mesero recibe un banner con sonido en su
+   pantalla (en cualquier sección del panel) y la entrega en la mesa.
+5. Al cerrar, el panel cobra las comandas pendientes y libera la mesa.
+6. El administrador da de alta al personal (mesero, cocina o caja) desde
+   `/panel/usuarios`; la Edge Function `admin-users` crea la cuenta en Supabase
+   Auth y su perfil con el rol elegido.
+
+El panel comparte el proyecto de Supabase, así que un cambio de precio o
+disponibilidad se refleja al instante en la carta pública.
+
+`SupabaseService` solo expone lectura de la carta (`menuData$`): el sitio público
+no captura pedidos, toda la operación vive en el panel privado.
 
 ## Development server
 

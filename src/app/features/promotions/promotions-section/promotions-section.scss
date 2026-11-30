@@ -8,14 +8,22 @@
 .stage {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   border: 1px solid var(--color-border);
-  background:
-    radial-gradient(90% 60% at 50% -10%, rgba(201, 162, 74, 0.1), transparent 60%),
-    var(--color-surface);
-  box-shadow: var(--shadow-soft);
+  background: var(--card-surface);
+  box-shadow: var(--card-shadow);
   touch-action: pan-y;
   isolation: isolate;
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .stage:hover {
+    border-color: rgba(201, 162, 74, 0.5);
+    box-shadow: var(--card-shadow-hover);
+  }
 }
 
 .track {
@@ -244,8 +252,16 @@
   height: 3px;
   border-radius: var(--radius-full);
   background: var(--color-border);
-  overflow: hidden;
-  transition: width var(--duration) var(--ease-out);
+  transition: width var(--duration) var(--ease-out), background-color var(--duration-fast) ease;
+}
+
+/* Área táctil real: la barra se sigue viendo de 3px, pero el dedo tiene
+   ~30px de alto para atinarle (antes eran 3px, imposible con el pulgar). */
+.rail__dot::after {
+  content: '';
+  position: absolute;
+  inset: -14px -2px;
+  border-radius: var(--radius-full);
 }
 
 .rail__dot i {
@@ -334,8 +350,9 @@
   .nav {
     top: 90px;
     transform: none;
-    width: 36px;
-    height: 36px;
+    /* 44px: el mínimo cómodo para el pulgar (antes 36px). */
+    width: 44px;
+    height: 44px;
   }
 
   .rail__counter {

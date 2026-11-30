@@ -5,9 +5,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RevealDirective } from '../../../core/directives/reveal.directive';
 import { ScrollFadeDirective } from '../../../core/directives/scroll-fade.directive';
 import { Category, Dish } from '../../../core/models';
-import { MenuService, RestaurantService } from '../../../core/services';
-import { ComidaCorrida } from '../../home/comida-corrida/comida-corrida';
+import { MenuService, RestaurantService, TableContextService } from '../../../core/services';
 import { SectionTitle } from '../../../shared/components/section-title/section-title';
+import { ComidaCorrida } from '../../home/comida-corrida/comida-corrida';
 import { MenuCategory } from '../menu-category/menu-category';
 
 const ALL = 'todos';
@@ -21,6 +21,7 @@ const ALL = 'todos';
 export class MenuPage {
   protected readonly menu = inject(MenuService);
   protected readonly restaurant = inject(RestaurantService);
+  protected readonly table = inject(TableContextService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);

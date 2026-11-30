@@ -46,14 +46,24 @@
   gap: 0.35rem;
   width: 100%;
   max-width: 480px;
-  padding: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem) clamp(1.5rem, 1rem + 2vw, 3rem) var(--spacing-sm);
+  padding: clamp(1.4rem, 1.2rem + 1.2vw, 2.1rem) clamp(1.25rem, 1rem + 2vw, 3rem) var(--spacing-sm);
   text-align: center;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(120% 60% at 50% -10%, rgba(201, 162, 74, 0.1), transparent 60%),
-    var(--color-surface);
-  box-shadow: var(--shadow-soft);
+  border-radius: var(--card-radius);
+  background: var(--card-surface);
+  box-shadow: var(--card-shadow);
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .cc__card:hover {
+    border-color: rgba(201, 162, 74, 0.5);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(var(--card-lift));
+  }
 }
 
 /* Inner hairline, echoing the logo's own double ring. */
@@ -210,6 +220,12 @@
   color: var(--color-muted);
 }
 
+.cc__hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-align: center;
+}
+
 .cc__cta {
   width: fit-content;
   margin-top: 0.5rem;
@@ -226,6 +242,19 @@
     font-size: var(--text-xs);
     white-space: normal;
     text-align: center;
+  }
+}
+
+/* Teléfonos angostos: los 11 guisos en dos columnas dejan ~150px por renglón
+   y se cortan feo. Una sola columna los deja legibles; la tarjeta también
+   suelta padding lateral para no ahogar el texto. */
+@media (max-width: 420px) {
+  .cc__card {
+    padding-inline: 1rem;
+  }
+
+  .cc__guisos {
+    grid-template-columns: 1fr;
   }
 }
 

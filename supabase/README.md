@@ -16,7 +16,7 @@ La primera versión usa Supabase: PostgreSQL, autenticación, almacenamiento y R
 ## Puesta en marcha
 
 1. Crear un proyecto Supabase gratuito.
-2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql`, `migrations/011_staff_admin.sql` y `migrations/012_menu_write_roles.sql` en el SQL Editor.
+2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql`, `migrations/011_staff_admin.sql`, `migrations/012_menu_write_roles.sql` y `migrations/013_waiter_table_ownership.sql` en el SQL Editor.
 3. Desplegar la función `admin-users` (ver abajo) para poder dar de alta personal desde el panel.
 4. Crear el primer usuario en Authentication y registrar su perfil con rol `admin`.
 5. Abrir `src/app/core/infrastructure/supabase-config.ts` y añadir únicamente la URL pública y la clave `anon` de Supabase.
@@ -63,6 +63,13 @@ la función `is_admin()` y políticas para que solo un administrador activo pued
 insertar, editar o borrar perfiles. Un trigger impide desactivar o degradar al
 último administrador activo, para no perder el acceso al panel.
 
+La migración `013_waiter_table_ownership.sql` ata cada mesa a su mesero:
+`can_operate_session` deja operar la sesión solo a quien la abrió (o a
+`admin`/`cajero`), `set_table_open` rechaza el cierre de mesas ajenas y
+`create_order` rechaza comandas de caja en mesas de otro mesero. Las políticas
+RLS siguen permitiendo leer todo el salón, pero la escritura de sesiones,
+comandas y partidas queda en la sesión propia, caja/administración y cocina.
+
 ### Si el proyecto aparece pausado
 
 Un proyecto gratuito sin uso se pausa y su dominio deja de resolver (`curl`
@@ -80,8 +87,9 @@ Después hay que volver a ejecutar las migraciones que falten y redesplegar las
 Edge Functions, porque la pausa no las conserva en ejecución.
 
 Estado del 30/11/2026: `btphplidpvdltapsbiec` se restauró así, se aplicaron
-`004` a `012` (21 mesas, canales de pedido, flujo de cocina, `profiles.email` y
-permisos de escritura del menú) y se desplegó `admin-users`.
+`004` a `013` (21 mesas, canales de pedido, flujo de cocina, `profiles.email`,
+permisos de escritura del menú y mesas asignadas a su mesero) y se desplegó
+`admin-users`.
 
 ### Función `admin-users`
 

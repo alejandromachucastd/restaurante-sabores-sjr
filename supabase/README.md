@@ -95,10 +95,24 @@ El estado avanza de `INACTIVE` a `RESTORING` y luego a `ACTIVE_HEALTHY`.
 Después hay que volver a ejecutar las migraciones que falten y redesplegar las
 Edge Functions, porque la pausa no las conserva en ejecución.
 
+La visibilidad del salón para el mesero es una regla de pantalla, no de base: el
+panel filtra las mesas cerradas (`visibleTables()` en `ops.utils.ts`) y el mesero
+abre su mesa con el botón **Abrir mesa**. `set_table_open()` es `security definer`
+y pide `is_staff()`, así que cualquier perfil activo puede abrir mesa por API; la
+propiedad la fija `013_waiter_table_ownership.sql`, que guarda `opened_by` en
+`table_sessions` y de ahí derivan las políticas de comanda. Se descartó una
+migración que reservaba la apertura a `admin`/`cajero`: en el salón el mesero abre
+la mesa cuando sienta al cliente y la comanda tiene que quedar a su nombre. Leer el
+salón completo sigue abierto al personal; ocultar mesas cerradas a un mesero no es
+privacidad, es foco de trabajo.
+
 Estado del 30/11/2026: `btphplidpvdltapsbiec` se restauró así, se aplicaron
-`004` a `013` (21 mesas, canales de pedido, flujo de cocina, `profiles.email`,
-permisos de escritura del menú y mesas asignadas a su mesero) y se desplegó
-`admin-users`.
+`004` a `014` (21 mesas, canales de pedido, flujo de cocina, `profiles.email`,
+permisos de escritura del menú, mesas asignadas a su mesero y cobro reservado a
+`admin`/`cajero`) y se desplegó `admin-users`. La vista restringida de Mesas no
+necesita migración: si quieres confirmar qué está aplicado en el proyecto, corre
+`select version from supabase_migrations.schema_migrations order by version;` en el
+SQL Editor.
 
 ### Función `admin-users`
 

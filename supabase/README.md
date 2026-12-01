@@ -16,7 +16,7 @@ La primera versión usa Supabase: PostgreSQL, autenticación, almacenamiento y R
 ## Puesta en marcha
 
 1. Crear un proyecto Supabase gratuito.
-2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql`, `migrations/011_staff_admin.sql`, `migrations/012_menu_write_roles.sql` y `migrations/013_waiter_table_ownership.sql` en el SQL Editor.
+2. Ejecutar `migrations/001_restaurant_mvp.sql`, `migrations/002_seed_menu.sql`, `migrations/002_public_order_rpc.sql`, `migrations/003_table_operations.sql`, `migrations/004_harden_order.sql`, `migrations/005_multi_channel_orders.sql`, `migrations/006_public_table_account.sql`, `migrations/007_order_safety.sql`, `migrations/008_comida_corrida_order.sql`, `migrations/009_kitchen_flow.sql`, `migrations/010_cocina_role.sql`, `migrations/011_staff_admin.sql`, `migrations/012_menu_write_roles.sql`, `migrations/013_waiter_table_ownership.sql` y `migrations/014_cobro_solo_caja.sql` en el SQL Editor.
 3. Desplegar la función `admin-users` (ver abajo) para poder dar de alta personal desde el panel.
 4. Crear el primer usuario en Authentication y registrar su perfil con rol `admin`.
 5. Abrir `src/app/core/infrastructure/supabase-config.ts` y añadir únicamente la URL pública y la clave `anon` de Supabase.
@@ -69,6 +69,15 @@ La migración `013_waiter_table_ownership.sql` ata cada mesa a su mesero:
 `create_order` rechaza comandas de caja en mesas de otro mesero. Las políticas
 RLS siguen permitiendo leer todo el salón, pero la escritura de sesiones,
 comandas y partidas queda en la sesión propia, caja/administración y cocina.
+
+La migración `014_cobro_solo_caja.sql` separa el servicio del dinero: agrega
+`can_register_payment()` (solo `admin` y `cajero`) y el trigger
+`orders_guard_payment`, que rechaza cualquier `INSERT` o `UPDATE` de
+`payment_status`, `payment_method`, `subtotal`, `tip` o `total` hecho por un
+mesero o por cocina. Así el mesero no puede marcar una comanda como pagada, ni
+poner el total en cero para que `set_table_open` le deje cerrar la mesa, ni
+saltarse el panel llamando la API. Sí conserva lo suyo: crear comandas, marcar
+`entregada` y cerrar una mesa que ya está cobrada o sin consumo.
 
 ### Si el proyecto aparece pausado
 
